@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+  <meta name="theme-color" content="#090d16"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="icon" href="./icons/icon.svg"/>
+  <title>SeekerPulse — Mobile Solana Long-Tail Scanner</title>
+  <style>
+    :root { --bg:#090d16; --card:#121826; --card2:#182133; --border:#243047; --text:#f3f6fc; --muted:#8c9bb8; --green:#14f195; --purple:#9945ff; --red:#ff5d73; --amber:#ffb020; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:#05070c; color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif; display:flex; justify-content:center; min-height:100vh; }
+    .phone { width:100%; max-width:440px; min-height:100vh; background:var(--bg); border-left:1px solid #161e2e; border-right:1px solid #161e2e; display:flex; flex-direction:column; position:relative; padding-bottom:76px; }
+    .topbar { padding:14px 16px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(9,13,22,.92); backdrop-filter:blur(10px); z-index:20; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; letter-spacing:-.2px; }
+    .pill { font-size:11px; padding:5px 10px; border-radius:999px; background:rgba(20,241,149,.12); color:var(--green); border:1px solid rgba(20,241,149,.3); font-weight:600; cursor:pointer; }
+    .main { padding:14px 14px 18px; flex:1; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--card); padding:4px; border-radius:12px; border:1px solid var(--border); margin-bottom:12px; }
+    .seg button { background:none; border:none; color:var(--muted); padding:9px 6px; border-radius:9px; font-weight:600; font-size:12px; cursor:pointer; }
+    .seg button.active { background:var(--card2); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.35); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:13px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .badge { font-size:11px; padding:3px 8px; border-radius:999px; font-weight:600; }
+    .ok { background:rgba(20,241,149,.14); color:var(--green); }
+    .warn { background:rgba(255,176,32,.16); color:var(--amber); }
+    .bad { background:rgba(255,93,115,.16); color:var(--red); }
+    .inp { width:100%; background:#0c111d; border:1px solid var(--border); color:var(--text); padding:12px; border-radius:12px; font-size:14px; outline:none; }
+    .btn { width:100%; border:none; border-radius:12px; padding:13px; font-weight:700; font-size:14px; cursor:pointer; background:linear-gradient(135deg,var(--green),#20d4ff); color:#04120b; margin-top:8px; }
+    .btn.sec { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .chip { background:var(--card2); border:1px solid var(--border); color:var(--text); padding:6px 11px; border-radius:999px; font-size:12px; cursor:pointer; font-weight:600; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .stat { background:#0c111d; border:1px solid var(--border); border-radius:10px; padding:10px; }
+    .stat .k { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .stat .v { font-size:16px; font-weight:700; margin-top:3px; }
+    .nav { position:fixed; bottom:0; width:100%; max-width:440px; height:68px; background:rgba(12,17,29,.96); backdrop-filter:blur(12px); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); z-index:30; }
+    .nav button { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; font-weight:600; cursor:pointer; }
+    .nav button.active { color:var(--green); }
+    .nav span.ic { font-size:18px; line-height:1; }
+    svg.spark { width:100%; height:64px; margin-top:8px; display:block; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" width="24" height="24" alt=""/>
+        <span>SeekerPulse</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button id="installBtn" class="pill" style="display:none">Install PWA</button>
+        <button id="walletBtn" class="pill" onclick="connectMobileWallet()">Connect Wallet</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="card" style="padding:10px 13px;background:linear-gradient(135deg,rgba(20,241,149,.09),rgba(153,69,255,.09))">
+        <div class="row">
+          <div>
+            <div class="muted">Market Anchor (CoinGecko Pro)</div>
+            <div id="anchorPrices" style="font-size:13px;font-weight:700;margin-top:2px">Loading SOL / BTC / ETH...</div>
+          </div>
+          <span class="badge ok">SEEKER PWA</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: PULSE FEED -->
+      <section id="tab-pulse" class="view active">
+        <div class="seg">
+          <button class="active" onclick="loadFeed('trending', this)">🔥 Trending</button>
+          <button onclick="loadFeed('new_pools', this)">🆕 New Pools</button>
+          <button onclick="loadFeed('top_pools', this)">💎 Top Vol</button>
+        </div>
+        <div id="feedList"><div class="card muted">Loading Solana on-chain pools...</div></div>
+      </section>
+
+      <!-- TAB 2: SCANNER -->
+      <section id="tab-scan" class="view">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px">Pre-Swap Token Safety Scanner</div>
+          <input id="mintInput" class="inp mono" placeholder="Paste Solana mint address..."/>
+          <div class="chips">
+            <button class="chip" onclick="scanMint('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">BONK</button>
+            <button class="chip" onclick="scanMint('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">JUP</button>
+            <button class="chip" onclick="scanMint('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">WIF</button>
+            <button class="chip" onclick="scanMint('HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3')">PYTH</button>
+          </div>
+          <button class="btn" onclick="scanMint()">Scan Token Risk &amp; Liquidity</button>
+        </div>
+        <div id="scanOut"></div>
+      </section>
+
+      <!-- TAB 3: WALLET -->
+      <section id="tab-wallet" class="view">
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px">Seeker / SPL Portfolio Guard</div>
+          <input id="walletInput" class="inp mono" placeholder="Solana wallet address or Connect Wallet..."/>
+          <button class="btn" onclick="auditWallet()">Audit Wallet Tokens</button>
+          <button class="btn sec" onclick="auditWallet('4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R')">Try Sample Whale Wallet</button>
+        </div>
+        <div id="walletOut"></div>
+      </section>
+
+      <!-- TAB 4: ABOUT / MWA -->
+      <section id="tab-info" class="view">
+        <div class="card">
+          <div style="font-weight:700;font-size:15px">Built for Solana Seeker</div>
+          <p class="muted" style="line-height:1.5;margin-bottom:8px">
+            SeekerPulse is an installable mobile-first PWA &amp; Capacitor Android companion built with the CoinGecko Onchain Pro API, Solana Mainnet RPC, and RugCheck.
+          </p>
+          <div class="grid2">
+            <div class="stat"><div class="k">Live API</div><div class="v" style="font-size:13px">CoinGecko Pro</div></div>
+            <div class="stat"><div class="k">Bot Companion</div><div class="v" style="font-size:13px"><a href="https://t.me/DriftGuardRadarBot" style="color:var(--green)">@DriftGuardRadarBot</a></div></div>
+          </div>
+          <a class="btn sec" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://github.com/driftwork-dev/seeker-pulse" target="_blank">View Source &amp; Capacitor APK Config</a>
+        </div>
+      </section>
+    </div>
+
+    <nav class="nav">
+      <button class="active" onclick="switchTab('pulse', this)"><span class="ic">📡</span><span>Pulse</span></button>
+      <button onclick="switchTab('scan', this)"><span class="ic">🛡️</span><span>Scanner</span></button>
+      <button onclick="switchTab('wallet', this)"><span class="ic">👛</span><span>Wallet</span></button>
+      <button onclick="switchTab('info', this)"><span class="ic">📱</span><span>Seeker</span></button>
+    </nav>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

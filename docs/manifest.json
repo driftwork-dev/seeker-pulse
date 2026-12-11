@@ -1,0 +1,13 @@
+{
+  "name": "SeekerPulse — Solana Mobile Guard",
+  "short_name": "SeekerPulse",
+  "description": "Mobile-first Solana long-tail pool radar, pre-swap safety scanner, and SPL portfolio audit for Solana Seeker.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

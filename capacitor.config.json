@@ -1,0 +1,8 @@
+{
+  "appId": "dev.driftwork.seekerpulse",
+  "appName": "SeekerPulse",
+  "webDir": "docs",
+  "server": {
+    "androidScheme": "https"
+  }
+}
