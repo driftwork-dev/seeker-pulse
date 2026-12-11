@@ -182,12 +182,13 @@ async function auditWallet(preset) {
   const out = document.getElementById('walletOut');
   out.innerHTML = '<div class="card muted">Querying Solana Mainnet RPC...</div>';
   try {
-    const [balRes, tokRes] = await Promise.all([
+    const [balRes, tokRes, tok22Res] = await Promise.all([
       rpc('getBalance', [addr]),
       rpc('getTokenAccountsByOwner', [addr, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }, { encoding: 'jsonParsed' }]),
+      rpc('getTokenAccountsByOwner', [addr, { programId: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb' }, { encoding: 'jsonParsed' }]),
     ]);
     const sol = (balRes?.result?.value || 0) / 1e9;
-    const holdings = (tokRes?.result?.value || [])
+    const holdings = [...(tokRes?.result?.value || []), ...(tok22Res?.result?.value || [])]
       .map((t) => ({ mint: t.account.data.parsed.info.mint, amt: t.account.data.parsed.info.tokenAmount.uiAmount || 0 }))
       .filter((x) => x.amt > 0)
       .slice(0, 8);
